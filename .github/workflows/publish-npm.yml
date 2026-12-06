@@ -1,0 +1,51 @@
+name: Publish npm
+
+# Publishes @agentruntime-labs/apps-js and @agentruntime-labs/apps-react when a version tag (v*) is pushed.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - name: The tag must match both package versions
+        run: |
+          for pkg in packages/apps-js packages/apps-react; do
+            v="v$(node -p "require('./$pkg/package.json').version")"
+            if [ "$v" != "${GITHUB_REF_NAME}" ]; then
+              echo "Tag ${GITHUB_REF_NAME} does not match $pkg version $v" >&2
+              exit 1
+            fi
+          done
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run test
+
+      - name: Publish @agentruntime-labs/apps-js
+        run: pnpm publish --access public --provenance --no-git-checks
+        working-directory: packages/apps-js
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish @agentruntime-labs/apps-react
+        run: pnpm publish --access public --provenance --no-git-checks
+        working-directory: packages/apps-react
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

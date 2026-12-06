@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.vite/
+*.tgz
+.packs/
+.local/
+.env.local
+.env.*.local

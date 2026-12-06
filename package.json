@@ -1,0 +1,21 @@
+{
+  "name": "agentruntime-apps-workspace",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "description": "Embeddable AgentRuntime Apps: @agentruntime-labs/apps-js and @agentruntime-labs/apps-react",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/**\" run build",
+    "test": "pnpm -r --filter \"./packages/**\" run test",
+    "typecheck": "pnpm -r run typecheck",
+    "demo": "pnpm run build && pnpm --filter agentruntime-apps-demo run dev",
+    "demo:build": "pnpm --filter agentruntime-apps-demo run build",
+    "pack": "pnpm run build && pnpm -r --filter \"./packages/**\" exec pnpm pack --pack-destination ../../.packs",
+    "check": "pnpm run build && pnpm run typecheck && pnpm run test && pnpm run demo:build",
+    "smoke": "pnpm run build && pnpm --filter agentruntime-apps-demo run smoke"
+  }
+}

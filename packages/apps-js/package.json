@@ -1,0 +1,59 @@
+{
+  "name": "@agentruntime-labs/apps-js",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "AgentRuntime",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentruntime-io/apps-sdk.git",
+    "directory": "packages/apps-js"
+  },
+  "homepage": "https://docs.agentruntime.io/platform/embed-apps",
+  "bugs": {
+    "url": "https://github.com/agentruntime-io/apps-sdk/issues"
+  },
+  "keywords": [
+    "agentruntime",
+    "embed",
+    "apps",
+    "react"
+  ],
+  "description": "Client for embedding AgentRuntime Apps: render and action calls behind a swappable transport, token refresh, retries, typed errors.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.12.0",
+    "typescript": "5.6.3",
+    "vite": "7.3.6",
+    "vitest": "3.2.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

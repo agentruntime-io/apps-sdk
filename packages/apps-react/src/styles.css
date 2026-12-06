@@ -1,0 +1,253 @@
+/*
+ * @agentruntime-labs/apps-react styles. Built into dist/styles.css; every rule there is scoped to .ar-app and skips
+ * host-styled content inside it (scripts/css.mjs does both and checks them at build time), Tailwind's preflight is
+ * off, theme variables are --ar-*, and keyframes are prefixed ar-.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    /*
+     * Theme tokens, copied from the Console's stylesheet. :where() keeps their specificity at zero, so an integrator's
+     * `.ar-app { --ar-primary: … }` wins whatever the load order.
+     */
+    :where(.ar-app) {
+        --ar-background: 0 0% 100%;
+        --ar-foreground: 222.2 84% 4.9%;
+        --ar-card: 0 0% 100%;
+        --ar-card-foreground: 222.2 84% 4.9%;
+        --ar-popover: 0 0% 100%;
+        --ar-popover-foreground: 222.2 84% 4.9%;
+        --ar-primary: 222.2 47.4% 11.2%;
+        --ar-primary-foreground: 210 40% 98%;
+        --ar-secondary: 210 40% 96.1%;
+        --ar-secondary-foreground: 222.2 47.4% 11.2%;
+        --ar-muted: 210 40% 96.1%;
+        --ar-muted-foreground: 215.4 16.3% 46.9%;
+        --ar-accent: 210 40% 96.1%;
+        --ar-accent-foreground: 222.2 47.4% 11.2%;
+        --ar-destructive: 0 84.2% 60.2%;
+        --ar-destructive-foreground: 210 40% 98%;
+        --ar-success: 142 76% 36%;
+        --ar-success-foreground: 0 0% 100%;
+        --ar-warning: 38 92% 50%;
+        --ar-warning-foreground: 26 83% 14%;
+        --ar-info: 217 91% 60%;
+        --ar-info-foreground: 0 0% 100%;
+        --ar-border: 214.3 31.8% 91.4%;
+        --ar-input: 214.3 31.8% 91.4%;
+        --ar-ring: 222.2 84% 4.9%;
+        --ar-radius: 0.5rem;
+        color-scheme: light;
+    }
+
+    :where(.ar-app[data-ar-theme="dark"]) {
+        --ar-background: 222.2 84% 4.9%;
+        --ar-foreground: 210 40% 98%;
+        --ar-card: 222.2 84% 4.9%;
+        --ar-card-foreground: 210 40% 98%;
+        --ar-popover: 222.2 84% 4.9%;
+        --ar-popover-foreground: 210 40% 98%;
+        --ar-primary: 210 40% 98%;
+        --ar-primary-foreground: 222.2 47.4% 11.2%;
+        --ar-secondary: 217.2 32.6% 17.5%;
+        --ar-secondary-foreground: 210 40% 98%;
+        --ar-muted: 217.2 32.6% 17.5%;
+        --ar-muted-foreground: 215 20.2% 65.1%;
+        --ar-accent: 217.2 32.6% 17.5%;
+        --ar-accent-foreground: 210 40% 98%;
+        --ar-destructive: 0 62.8% 30.6%;
+        --ar-destructive-foreground: 210 40% 98%;
+        --ar-success: 142 71% 45%;
+        --ar-success-foreground: 0 0% 100%;
+        --ar-warning: 38 92% 50%;
+        --ar-warning-foreground: 26 83% 14%;
+        --ar-info: 217 91% 60%;
+        --ar-info-foreground: 0 0% 100%;
+        --ar-border: 217.2 32.6% 17.5%;
+        --ar-input: 217.2 32.6% 17.5%;
+        --ar-ring: 212.7 26.8% 83.9%;
+        color-scheme: dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :where(.ar-app[data-ar-theme="system"]) {
+            --ar-background: 222.2 84% 4.9%;
+            --ar-foreground: 210 40% 98%;
+            --ar-card: 222.2 84% 4.9%;
+            --ar-card-foreground: 210 40% 98%;
+            --ar-popover: 222.2 84% 4.9%;
+            --ar-popover-foreground: 210 40% 98%;
+            --ar-primary: 210 40% 98%;
+            --ar-primary-foreground: 222.2 47.4% 11.2%;
+            --ar-secondary: 217.2 32.6% 17.5%;
+            --ar-secondary-foreground: 210 40% 98%;
+            --ar-muted: 217.2 32.6% 17.5%;
+            --ar-muted-foreground: 215 20.2% 65.1%;
+            --ar-accent: 217.2 32.6% 17.5%;
+            --ar-accent-foreground: 210 40% 98%;
+            --ar-destructive: 0 62.8% 30.6%;
+            --ar-destructive-foreground: 210 40% 98%;
+            --ar-success: 142 71% 45%;
+            --ar-success-foreground: 0 0% 100%;
+            --ar-warning: 38 92% 50%;
+            --ar-warning-foreground: 26 83% 14%;
+            --ar-info: 217 91% 60%;
+            --ar-info-foreground: 0 0% 100%;
+            --ar-border: 217.2 32.6% 17.5%;
+            --ar-input: 217.2 32.6% 17.5%;
+            --ar-ring: 212.7 26.8% 83.9%;
+            color-scheme: dark;
+        }
+    }
+
+    /*
+     * A scoped stand-in for Tailwind's preflight: only elements inside .ar-app are reset, and the class in each
+     * selector outweighs the host page's element rules (`button { … }`). Like every rule here, the build makes it skip
+     * content the host styles itself (custom primitives, <HostStyled>); see scripts/css.mjs.
+     */
+    .ar-app {
+        position: relative;
+        font-family: var(--ar-font-family, inherit);
+        font-size: 1rem;
+        line-height: 1.5;
+        color: hsl(var(--ar-foreground));
+        background-color: hsl(var(--ar-background));
+        -webkit-text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
+        tab-size: 4;
+    }
+
+    .ar-app,
+    .ar-app *,
+    .ar-app ::before,
+    .ar-app ::after {
+        box-sizing: border-box;
+        border-width: 0;
+        border-style: solid;
+        border-color: hsl(var(--ar-border));
+    }
+
+    .ar-app h1,
+    .ar-app h2,
+    .ar-app h3,
+    .ar-app h4,
+    .ar-app h5,
+    .ar-app h6,
+    .ar-app p,
+    .ar-app ul,
+    .ar-app ol,
+    .ar-app li,
+    .ar-app hr,
+    .ar-app figure,
+    .ar-app blockquote,
+    .ar-app pre {
+        margin: 0;
+    }
+
+    .ar-app h1,
+    .ar-app h2,
+    .ar-app h3,
+    .ar-app h4,
+    .ar-app h5,
+    .ar-app h6 {
+        font-size: inherit;
+        font-weight: inherit;
+        letter-spacing: normal;
+    }
+
+    .ar-app ul,
+    .ar-app ol {
+        list-style: none;
+        padding: 0;
+    }
+
+    .ar-app a {
+        color: inherit;
+        text-decoration: inherit;
+    }
+
+    .ar-app hr {
+        height: 0;
+        color: inherit;
+        border-top-width: 1px;
+    }
+
+    .ar-app button,
+    .ar-app input,
+    .ar-app select,
+    .ar-app textarea {
+        font-family: inherit;
+        font-feature-settings: inherit;
+        font-size: 100%;
+        font-weight: inherit;
+        line-height: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        margin: 0;
+        padding: 0;
+        text-transform: none;
+        box-shadow: none;
+        min-width: 0;
+        max-width: none;
+        width: auto;
+        height: auto;
+    }
+
+    .ar-app button,
+    .ar-app [role="button"],
+    .ar-app [type="button"],
+    .ar-app [type="submit"] {
+        -webkit-appearance: button;
+        background-color: transparent;
+        background-image: none;
+        cursor: pointer;
+    }
+
+    .ar-app :disabled {
+        cursor: default;
+    }
+
+    .ar-app input::placeholder,
+    .ar-app textarea::placeholder {
+        opacity: 1;
+        color: hsl(var(--ar-muted-foreground));
+    }
+
+    .ar-app textarea {
+        resize: vertical;
+    }
+
+    .ar-app table {
+        text-indent: 0;
+        border-color: inherit;
+        border-collapse: collapse;
+        border-spacing: 0;
+    }
+
+    .ar-app th,
+    .ar-app td {
+        padding: 0;
+    }
+
+    .ar-app img,
+    .ar-app video,
+    .ar-app svg {
+        display: block;
+        vertical-align: middle;
+    }
+
+    .ar-app img,
+    .ar-app video {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .ar-app [hidden] {
+        display: none;
+    }
+    .ar-app .ar-portal {
+        position: static;
+    }
+}

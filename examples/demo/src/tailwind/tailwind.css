@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* 1. Theme: the app's tokens from your palette (HSL triplets, like the Console's). Overrides the defaults in any order. */
+.ar-app {
+    --ar-primary: 24.6 95% 53.1%;
+    --ar-primary-foreground: 0 0% 100%;
+    --ar-ring: 24.6 95% 53.1%;
+    --ar-background: 60 9.1% 97.8%;
+    --ar-card: 0 0% 100%;
+    --ar-border: 20 5.9% 90%;
+    --ar-input: 20 5.9% 90%;
+    --ar-muted: 60 4.8% 95.9%;
+    --ar-muted-foreground: 25 5.3% 44.7%;
+    --ar-secondary: 33.3 100% 96.5%;
+    --ar-secondary-foreground: 15 79.1% 33.7%;
+    --ar-radius: 0.875rem;
+    --ar-font-family: var(--font-sans);
+}
+
+.ar-app[data-ar-theme="dark"] {
+    --ar-background: 24 9.8% 10%;
+    --ar-foreground: 60 9.1% 97.8%;
+    --ar-card: 12 6.5% 15.1%;
+    --ar-border: 12 6.5% 25%;
+    --ar-input: 12 6.5% 25%;
+    --ar-muted: 12 6.5% 15.1%;
+    --ar-muted-foreground: 24 5.4% 63.9%;
+    --ar-secondary: 15 74.6% 15%;
+    --ar-secondary-foreground: 33.3 100% 96.5%;
+}
+
+/*
+ * 2. Restyle parts through the stable hooks, with your own utilities. Import this file after the package's
+ * stylesheet: these selectors weigh the same as the package's classes, so the later one wins.
+ */
+.ar-app [data-ar-kind="Button"] {
+    @apply rounded-full px-5 font-semibold tracking-wide shadow-sm;
+}
+
+.ar-app [data-ar-part="screen"] {
+    @apply rounded-2xl border-0 shadow-lg ring-1 ring-stone-900/5;
+}
+
+.ar-app [data-ar-part="tab"][aria-current="page"] {
+    @apply border-orange-500 text-orange-600;
+}
+
+.ar-app [data-ar-part="header-cell"] {
+    @apply text-xs font-semibold tracking-wider uppercase;
+}
+
+.ar-app [data-ar-part="row"][aria-selected="true"] {
+    @apply bg-orange-500/10 shadow-[inset_4px_0_0_0_var(--color-orange-500)];
+}
+
+.ar-app [data-ar-kind="Metric"] {
+    @apply rounded-xl bg-orange-500/5 p-3;
+}
+
+.ar-app [data-ar-part="message"] {
+    @apply rounded-xl;
+}
+
+.ar-app [data-ar-part="label"] {
+    @apply tracking-wide;
+}
