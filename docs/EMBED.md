@@ -78,7 +78,7 @@ Failures are `EmbedError` (from `@agentruntime-labs/apps-js`) with a `code`:
 
 | `code` | HTTP | Meaning | What the built-in state says |
 | --- | --- | --- | --- |
-| `invalid_key` | 401 | Missing, malformed or unknown key. | The access key isn't valid. |
+| `invalid_key` | 401 | Missing, malformed, unknown or revoked key, or embedding is off for the app. | It's turned off, or its access key isn't valid. |
 | `origin_not_allowed` | 403 | The page's site isn't in the app's allowed sites. | This site isn't allowed to show this app. |
 | `not_found` | 404 | No such app or screen, or the screen isn't open to visitors. | App not found. |
 | `rate_limited` | 429 | Over a limit. `retryAfterSeconds` is set when the server said how long. | Too many requests; try again in N seconds. |
@@ -88,6 +88,14 @@ Failures are `EmbedError` (from `@agentruntime-labs/apps-js`) with a `code`:
 | `unknown` | other | Anything else. | Unable to load this app. |
 
 Network failures (offline, DNS, timeout) stay `NetworkError`.
+
+**In a browser, refusals look like network failures.** The API adds CORS headers only after the key is known and
+the page's site is allowed, so a browser can't read a 401 `invalid_key` (unknown or revoked key, embedding off) or a
+403 `origin_not_allowed`: the request fails as if offline, and the browser console shows it as blocked by CORS. The
+SDK then gives a `NetworkError` (`code: "network_error"`) whose message lists these causes, and the built-in state
+says: "This app can't be shown right now. It may be turned off, or this site may not be allowed to show it. If
+you're offline, check your connection." A timeout (`code: "timeout"`) says the app is taking too long to load. The
+`invalid_key` and `origin_not_allowed` codes reach code that runs outside a browser, such as a server.
 
 **Retries.** Reads retry on 502, 503, 504 and on 429 when `Retry-After` is 5 seconds or less (up to two retries,
 waiting what the server asked). A longer `Retry-After` fails at once so the page can show the hint. 400, 401, 403 and

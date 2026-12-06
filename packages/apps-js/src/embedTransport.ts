@@ -1,4 +1,4 @@
-import { AgentRuntimeError, EmbedError, SecretKeyError, ValidationError, type EmbedErrorCode } from "./errors";
+import { AgentRuntimeError, EmbedError, NetworkError, SecretKeyError, ValidationError, type EmbedErrorCode } from "./errors";
 import { HttpEngine, type RetryOptions } from "./http";
 import { TokenManager, isSecretKey } from "./tokens";
 import type { Transport } from "./transport";
@@ -35,8 +35,18 @@ const STATUS_CODES: Record<number, EmbedErrorCode> = {
     503: "unavailable",
 };
 
+/**
+ * Why a browser may get no readable answer at all. The API sends CORS headers only once the key is known and the
+ * page's site is allowed, so a browser can't read a refusal: it reports a failed request, the same as being offline.
+ */
+const NO_ANSWER =
+    "No answer could be read from AgentRuntime. Either the network failed, or the browser blocked the answer: " +
+    "the API sends no CORS headers when the publishable key is unknown or revoked, embedding is off for the app, " +
+    "or this site isn't in the app's allowed sites. The browser console shows the blocked request.";
+
 /** The server's `{error, message}` body, or the status alone, as an `EmbedError`. Anything else is passed through. */
 function toEmbedError(err: unknown): unknown {
+    if (err instanceof NetworkError && err.code !== "timeout") return new NetworkError(NO_ANSWER, { cause: err });
     if (!(err instanceof AgentRuntimeError) || err.status === undefined || err instanceof EmbedError) return err;
     const status = err.status;
     const body = err.details && typeof err.details === "object" ? (err.details as Record<string, unknown>) : {};

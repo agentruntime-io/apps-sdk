@@ -148,9 +148,14 @@ describe("embed transport: typed errors", () => {
         expect(err.retryAfterSeconds).toBeUndefined();
     });
 
-    it("network failures stay NetworkError", async () => {
+    it("network failures stay NetworkError and say a browser may have blocked a refusal", async () => {
         const { fetch } = fakeFetch(new TypeError("offline"), new TypeError("offline"), new TypeError("offline"));
-        expect(await caught(make(fetch).getApp!({ appId: "a" }))).toBeInstanceOf(NetworkError);
+        const err = (await caught(make(fetch).getApp!({ appId: "a" }))) as NetworkError;
+        expect(err).toBeInstanceOf(NetworkError);
+        expect(err.code).toBe("network_error");
+        expect(err.message).toMatch(/allowed sites/);
+        expect(err.message).toMatch(/embedding is off/);
+        expect((err as { cause?: unknown }).cause).toBeInstanceOf(NetworkError);
     });
 });
 

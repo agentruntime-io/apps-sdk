@@ -151,7 +151,7 @@ describe("EmbeddedApp: read-only", () => {
 
 describe("EmbeddedApp: error states", () => {
     const cases: [string, Error, RegExp][] = [
-        ["invalid_key", new EmbedError("x", { code: "invalid_key", status: 401 }), /access key isn't valid/i],
+        ["invalid_key", new EmbedError("x", { code: "invalid_key", status: 401 }), /turned off, or its access key isn't valid/i],
         ["origin_not_allowed", new EmbedError("x", { code: "origin_not_allowed", status: 403 }), /isn't allowed to show this app/i],
         ["not_found", new EmbedError("x", { code: "not_found", status: 404 }), /isn't available to visitors/i],
         ["rate_limited", new EmbedError("x", { code: "rate_limited", status: 429, retryAfterSeconds: 12 }), /try again in 12 seconds/i],
@@ -180,7 +180,13 @@ describe("EmbeddedApp: error states", () => {
         expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
     });
 
-    it("shows a connection message for network failures and retries on request", async () => {
+    it("shows a timeout message", async () => {
+        const { transport } = fakeTransport({ render: () => new NetworkError("No answer within 30000 ms", { code: "timeout" }) });
+        render(<AgentRuntimeApp publishableKey={KEY} appId="app_1" view="home" transport={transport} />);
+        expect((await screen.findByRole("alert")).textContent).toMatch(/taking too long to load/i);
+    });
+
+    it("says what a failed request may be, and retries on request", async () => {
         let first = true;
         const { transport, calls } = fakeTransport({
             render: () => {
@@ -192,7 +198,11 @@ describe("EmbeddedApp: error states", () => {
             },
         });
         render(<AgentRuntimeApp publishableKey={KEY} appId="app_1" view="home" transport={transport} />);
-        expect((await screen.findByRole("alert")).textContent).toMatch(/couldn't reach agentruntime/i);
+        const text = (await screen.findByRole("alert")).textContent ?? "";
+        expect(text).toMatch(/can't be shown right now/i);
+        expect(text).toMatch(/may be turned off, or this site may not be allowed/i);
+        // Never claims it's the visitor's connection.
+        expect(text).not.toMatch(/couldn't reach/i);
         fireEvent.click(screen.getByRole("button", { name: /try again/i }));
         await screen.findByText("Welcome, visitor");
         expect(calls.render).toHaveLength(2);

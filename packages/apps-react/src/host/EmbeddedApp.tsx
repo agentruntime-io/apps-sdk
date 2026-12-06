@@ -52,7 +52,7 @@ export function embedErrorMessage(error: unknown): { title: string; detail: stri
     if (error instanceof EmbedError) {
         switch (error.code) {
             case "invalid_key":
-                return { title: "This app can't be shown", detail: "Its access key isn't valid." };
+                return { title: "This app can't be shown", detail: "It's turned off, or its access key isn't valid." };
             case "origin_not_allowed":
                 return { title: "This site isn't allowed to show this app", detail: "The app's owner needs to add this site to the app's allowed sites." };
             case "not_found":
@@ -79,7 +79,12 @@ export function embedErrorMessage(error: unknown): { title: string; detail: stri
         return { title: "This app isn't set up correctly", detail: error.message };
     }
     if (error instanceof NetworkError) {
-        return { title: "Couldn't reach AgentRuntime", detail: "Check your connection and try again." };
+        if (error.code === "timeout") return { title: "This app is taking too long to load", detail: "Please try again." };
+        // A browser can't read a refused key or site (no CORS headers), so it looks like a failed request: say what it may be.
+        return {
+            title: "This app can't be shown right now",
+            detail: "It may be turned off, or this site may not be allowed to show it. If you're offline, check your connection.",
+        };
     }
     return { title: "Unable to load this app", detail: "Something went wrong. Please try again." };
 }
