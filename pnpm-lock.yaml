@@ -78,7 +78,7 @@ importers:
   packages/apps-react:
     dependencies:
       '@agentruntime-labs/apps-js':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../apps-js
       '@radix-ui/react-checkbox':
         specifier: 1.1.2

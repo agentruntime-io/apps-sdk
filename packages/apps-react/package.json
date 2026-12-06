@@ -51,7 +51,7 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@agentruntime-labs/apps-js": "workspace:*",
+    "@agentruntime-labs/apps-js": "workspace:^",
     "@radix-ui/react-checkbox": "1.1.2",
     "@radix-ui/react-select": "2.1.2",
     "@radix-ui/react-switch": "1.1.1",
@@ -79,8 +79,7 @@
     "vitest": "3.2.7"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "engines": {
     "node": ">=20.19"
