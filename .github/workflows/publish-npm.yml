@@ -1,6 +1,8 @@
 name: Publish npm
 
 # Publishes @agentruntime-labs/apps-js and @agentruntime-labs/apps-react when a version tag (v*) is pushed.
+# Uses npm trusted publishing (OIDC): no npm token is stored anywhere. Each package on npmjs.com has this
+# repository and workflow file set as its trusted publisher. Needs npm CLI 11.5.1+ and Node 22.14+.
 on:
   push:
     tags:
@@ -8,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # trusted publishing and provenance
 
 jobs:
   publish:
@@ -18,11 +20,16 @@ jobs:
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
+      # No registry-url here: it would write an .npmrc that expects a token and get in the way of OIDC.
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '20'
-          registry-url: https://registry.npmjs.org
+          node-version: '22'
           cache: pnpm
+
+      - name: npm new enough for trusted publishing
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
 
       - name: The tag must match both package versions
         run: |
@@ -38,14 +45,17 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test
 
+      # pnpm pack swaps the workspace: dependency for a real version range; npm then publishes the tarball
+      # with trusted publishing (provenance is added automatically).
+      - name: Pack
+        run: |
+          mkdir -p .packs
+          (cd packages/apps-js && pnpm pack --pack-destination ../../.packs)
+          (cd packages/apps-react && pnpm pack --pack-destination ../../.packs)
+          ls -l .packs
+
       - name: Publish @agentruntime-labs/apps-js
-        run: pnpm publish --access public --provenance --no-git-checks
-        working-directory: packages/apps-js
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish .packs/agentruntime-labs-apps-js-*.tgz --access public
 
       - name: Publish @agentruntime-labs/apps-react
-        run: pnpm publish --access public --provenance --no-git-checks
-        working-directory: packages/apps-react
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish .packs/agentruntime-labs-apps-react-*.tgz --access public
